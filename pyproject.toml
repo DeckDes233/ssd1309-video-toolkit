@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssd1309-video-player"
+version = "0.1.0"
+description = "Convert and play audio-synced 128x64 SSD1309 video over serial"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["av>=14", "numpy>=1.26", "Pillow>=10"]
+
+[project.optional-dependencies]
+play = ["pywin32>=306; platform_system == 'Windows'", "pyserial>=3.5; platform_system != 'Windows'", "PyAudio>=0.2.14"]
+
+[project.scripts]
+ssd1309 = "ssd1309_video.cli:main"
+
+[tool.setuptools]
+packages = ["ssd1309_video"]
