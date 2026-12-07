@@ -1,8 +1,14 @@
-# Raspberry Pi Pico 参考接收器
+# 接收端固件
 
-固件面向 **Raspberry Pi Pico（RP2040）** 和 **128×64 SSD1309 4 线 SPI 模块**，使用 Arduino-Pico 核心和 U8g2 的 `SSD1309_128X64_NONAME0` 初始化配置。电脑通过 Pico 原生 USB CDC 串口送帧。不同接收板可按 [串口协议](../docs/protocol.md) 实现同样的输入。[Arduino-Pico 串口说明](https://arduino-pico.readthedocs.io/en/stable/serial.html)、[U8g2 SSD1309 配置](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp#ssd1309-128x64_noname0)
+## STM32F103C8T6 实机主控
 
-## 接线
+《八目鳗穴》OLED 演示的主控为 **STM32F103C8T6 Blue Board**。电脑通过 USB 转 UART 向板上的接收固件送帧，串口参数为 460800 baud、8N1。帧头和像素数据的格式见 [串口协议](../docs/protocol.md)。
+
+## 可选的 Raspberry Pi Pico 参考接收器
+
+仓库里的可编译示例面向 **Raspberry Pi Pico（RP2040）** 和 **128×64 SSD1309 4 线 SPI 模块**，使用 Arduino-Pico 核心和 U8g2 的 `SSD1309_128X64_NONAME0` 初始化配置。电脑通过 Pico 原生 USB CDC 串口送帧。[Arduino-Pico 串口说明](https://arduino-pico.readthedocs.io/en/stable/serial.html) · [U8g2 SSD1309 配置](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp#ssd1309-128x64_noname0)
+
+### Pico 接线
 
 表里的 GPIO 是 RP2040 的 GP 编号。模块应设为 4 线 SPI，且供电和输入电平都符合模块规格。仅对明确支持 3.3 V 供电的模块使用表里的 Pico 3V3 接法。模块电压或模式标记不明确时，请先查模块手册。[Pico 官方引脚图](https://pip-assets.raspberrypi.com/categories/610-raspberry-pi-pico/documents/RP-008309-DS-1-Pico-R3-A4-Pinout.pdf)
 
@@ -16,7 +22,7 @@
 | GND | GND | 23 |
 | VCC，适用于 3.3 V 模块 | 3V3(OUT) | 36 |
 
-## 编译与首次烧录
+### Pico 编译与首次烧录
 
 1. 在 Arduino IDE 的附加开发板管理器中添加 Arduino-Pico 的索引并安装 Raspberry Pi Pico/RP2040 开发板包。再通过库管理器安装 `U8g2`。[Arduino-Pico 安装说明](https://arduino-pico.readthedocs.io/en/stable/install.html)
 2. 打开 `pico_ssd1309/pico_ssd1309.ino`，选择 **Raspberry Pi Pico**。有 USB Stack 设置时选择 **Pico SDK**。执行验证，或用下方 Arduino CLI 命令构建 UF2。

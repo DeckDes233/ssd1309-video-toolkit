@@ -1,6 +1,12 @@
 # SSD1309 Video Player
 
-把视频或逐帧动画转成 128×64、1-bit、18 fps 的 SSD1309 帧，经串口送到 OLED。电脑播放声音，播放器用音频设备的 DAC 时钟调度画面。仓库提供转换工具、合成演示、串口协议和 Raspberry Pi Pico 参考固件。
+把视频或逐帧动画转成 128×64、1-bit、18 fps 的 SSD1309 帧，经串口送到 OLED。电脑播放声音，播放器用音频设备的 DAC 时钟调度画面。
+
+## 实机配置
+
+《八目鳗穴》OLED 演示使用 **STM32F103C8T6 Blue Board** 作为主控，连接 2.42 英寸 SSD1309 OLED。电脑通过 USB 转 UART 以 460800 baud、8N1 送帧，STM32 收齐每帧后刷屏。音频由电脑播放。[帧格式与串口协议](docs/protocol.md)
+
+仓库提供转换工具、播放器、合成演示和可选的 Raspberry Pi Pico 接收器示例。[接收端固件说明](firmware/README.md)
 
 ## 安装与自检
 
@@ -31,15 +37,20 @@ ssd1309 preview out/clip.bin out/clip-preview.mp4
 
 ## 播放到 OLED
 
-先运行 `ssd1309 ports`，把示例里的 `COM3` 换成目标串口。已有兼容接收端可沿用其固件。Pico 参考板的接线和首次烧录见 [参考固件](firmware/README.md)。
+先运行 `ssd1309 ports`，把示例里的 `COM3` 换成 STM32 所接 USB 转 UART 的串口。播放命令默认使用 460800 baud、8N1，并补偿 UART 发送耗时。
 
 ```powershell
 ssd1309 ports
 ssd1309 play out/demo.bin --audio out/demo.wav --port COM3
+```
+
+使用可选 Pico 参考接收器时，按 [Pico 接线与烧录说明](firmware/README.md#可选的-raspberry-pi-pico-参考接收器) 烧录，再用以下命令走原生 USB CDC。
+
+```powershell
 ssd1309 play out/demo.bin --audio out/demo.wav --port COM3 --usb-cdc
 ```
 
-第一条 `play` 使用 460800 baud、8N1，并补偿物理 UART 线速。第二条用于参考 Pico 的原生 USB CDC。USB CDC 仍保留串口参数，但按 USB 传输估算提前量。省略 `--audio` 时使用电脑的单调时钟播放动画。Windows 默认选 WASAPI 输出，可用 `ssd1309 audio-devices` 列出设备，再用 `--audio-device N` 或 `--audio-name NAME` 选择。蓝牙或显示链路若有固定延迟，可用 `--offset-ms` 微调，正值让画面更早发送。
+USB CDC 按 USB 链路估算送帧提前量。省略 `--audio` 时使用电脑的单调时钟播放动画。Windows 默认选 WASAPI 输出，可用 `ssd1309 audio-devices` 列出设备，再用 `--audio-device N` 或 `--audio-name NAME` 选择。蓝牙或显示链路若有固定延迟，可用 `--offset-ms` 微调，正值让画面更早发送。
 
 `--audio` 可指定独立音频文件或素材视频本身。画面和音频从各自开头对齐，文件有独立剪辑偏移时需要先对齐。若帧文件已经包含片头和片尾，用 `--intro-frames` 和 `--outro-frames` 补齐相应的静音。`--loop` 循环播放。
 
@@ -49,4 +60,4 @@ ssd1309 play out/demo.bin --audio out/demo.wav --port COM3 --usb-cdc
 python -m unittest discover -s tests -v
 ```
 
-测试使用合成帧检查页序和位序、短亮脉冲保留、预览转回帧的像素一致性、音频长度和串口调度。参考固件的编译与显示检查见 [参考固件](firmware/README.md)。
+测试使用合成帧检查页序和位序、短亮脉冲保留、预览转回帧的像素一致性、音频长度和串口调度。Pico 示例的编译与显示检查见 [接收端固件说明](firmware/README.md)。
